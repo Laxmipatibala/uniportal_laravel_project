@@ -81,6 +81,7 @@ class EventController extends Controller
             'location'       => 'nullable|string|max:255',
             'event_date'     => 'required|date|after_or_equal:today',
             'event_time'     => 'required',
+            'ticket_price'   => 'required|numeric|min:0',
             'banner_image'   => 'nullable|image|max:4096',
         ]);
 
@@ -115,8 +116,9 @@ class EventController extends Controller
         }
 
         $adminUser = User::where('role', 'admin')->first();
+        $registrationClosed = $event->registration_closed;
 
-        return view('events.show', compact('event', 'registered', 'adminUser'));
+        return view('events.show', compact('event', 'registered', 'adminUser', 'registrationClosed'));
     }
 
     public function edit(Event $event)
@@ -137,8 +139,14 @@ class EventController extends Controller
             'location'       => 'required|string|max:255',
             'event_date'     => 'required|date',
             'event_time'     => 'required',
+            'ticket_price'   => 'required|numeric|min:0',
+            'organizer_name' => 'required|string|max:255',
+            'contact_email'  => 'nullable|email|max:255',
+            'contact_phone'  => 'nullable|string|max:25',
+            'contact_website'=> 'nullable|url|max:255',
+            'contact_social' => 'nullable|string|max:255',
+            'status'         => 'required|in:draft,pending,published,cancelled',
             'banner_image'   => 'nullable|image|max:4096',
-
         ]);
 
         if ($request->hasFile('banner_image')) {
@@ -146,6 +154,15 @@ class EventController extends Controller
         }
 
         $event->update($validated);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Event updated successfully.',
+                'event' => $event->fresh(),
+            ]);
+        }
+
         return redirect()->route('dashboard')->with('success', 'Event updated successfully!');
     }
 

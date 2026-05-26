@@ -202,8 +202,8 @@ html[data-theme="dark"] .btn-disapprove{background:rgba(245,166,35,.2);color:#f5
 .log-body span{font-size:12px;color:var(--muted);}
 
 /* ─── MESSAGE ─── */
-.msg-layout{display:grid;grid-template-columns:280px 1fr;gap:0;height:calc(100vh - 136px);border-radius:22px;overflow:hidden;border:1px solid var(--border);}
-.msg-list{background:var(--card);border-right:1px solid var(--border);overflow-y:auto;}
+.msg-layout{display:grid;grid-template-columns:280px 1fr;gap:0;height:calc(100vh - 136px);border-radius:22px;overflow:hidden;border:1px solid var(--border);align-items:flex-start;}
+.msg-list{background:var(--card);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;max-height:100%;min-height:0;}
 .msg-item{padding:16px 20px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .2s,padding-left .2s,border-left .2s;}
 .msg-item:hover{background:rgba(108,99,255,.07);padding-left:24px;}
 .msg-item.active{background:rgba(108,99,255,.1);border-left:3px solid var(--accent);padding-left:20px;}
@@ -1012,17 +1012,34 @@ html[data-theme="dark"] .btn-disapprove{background:rgba(245,166,35,.2);color:#f5
       <div class="page-section" id="page-payments">
         <div class="section-header"><div><h3>Payments</h3><p>Monitor all platform transactions.</p></div></div>
         <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);">
-          <div class="stat-card"><div class="stat-icon" style="background:rgba(0,201,167,.15)">💰</div><div class="stat-title">Total Revenue</div><div class="stat-value" style="color:var(--green)">₹2.3L</div></div>
-          <div class="stat-card"><div class="stat-icon" style="background:rgba(245,166,35,.15)">⏳</div><div class="stat-title">Pending Payouts</div><div class="stat-value" style="color:var(--yellow)">₹18K</div></div>
-          <div class="stat-card"><div class="stat-icon" style="background:rgba(242,95,126,.15)">↩️</div><div class="stat-title">Refunds</div><div class="stat-value" style="color:var(--red)">₹4.2K</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:rgba(0,201,167,.15)">💰</div><div class="stat-title">Total Revenue</div><div class="stat-value" style="color:var(--green)">₹{{ number_format($totalRevenue ?? 0, 2) }}</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:rgba(245,166,35,.15)">⏳</div><div class="stat-title">Pending Payouts</div><div class="stat-value" style="color:var(--yellow)">₹{{ number_format($pendingPayout ?? 0, 2) }}</div></div>
+          <div class="stat-card"><div class="stat-icon" style="background:rgba(242,95,126,.15)">↩️</div><div class="stat-title">Refunds</div><div class="stat-value" style="color:var(--red)">₹{{ number_format($totalRefunds ?? 0, 2) }}</div></div>
         </div>
         <div class="card">
           <div class="card-header"><div class="card-title">Recent Transactions</div></div>
           <div class="card-body">
-            <div class="payment-row"><div><strong>Ticket — Tech Summit 2025</strong><div style="font-size:12px;color:var(--muted)">rahul@uni.edu · Mar 10, 2025</div></div><div style="text-align:right"><strong style="color:var(--green)">+₹500</strong><div><span class="badge approved">Paid</span></div></div></div>
-            <div class="payment-row"><div><strong>Ticket — Cultural Night</strong><div style="font-size:12px;color:var(--muted)">priya@uni.edu · Mar 12, 2025</div></div><div style="text-align:right"><strong style="color:var(--green)">+₹300</strong><div><span class="badge approved">Paid</span></div></div></div>
-            <div class="payment-row"><div><strong>Refund — Robotics Expo</strong><div style="font-size:12px;color:var(--muted)">sara@uni.edu · Mar 14, 2025</div></div><div style="text-align:right"><strong style="color:var(--red)">-₹400</strong><div><span class="badge disapproved">Refunded</span></div></div></div>
-            <div class="payment-row"><div><strong>Ticket — Startup Pitch Day</strong><div style="font-size:12px;color:var(--muted)">mali@uni.edu · Mar 15, 2025</div></div><div style="text-align:right"><strong style="color:var(--yellow)">₹250</strong><div><span class="badge pending">Pending</span></div></div></div>
+            @if(isset($payments) && $payments->count() > 0)
+                @foreach($payments as $payment)
+                <div class="payment-row">
+                    <div>
+                        <strong>{{ $payment->description ?? 'Ticket Payment' }}</strong>
+                        <div style="font-size:12px;color:var(--muted)">{{ $payment->user->email ?? 'Unknown user' }} · {{ $payment->created_at->format('d M Y') }}</div>
+                    </div>
+                    <div style="text-align:right">
+                        <strong style="color:{{ $payment->status === 'completed' ? 'var(--green)' : ($payment->status === 'pending' ? 'var(--yellow)' : 'var(--red)') }}">
+                            {{ $payment->status === 'completed' ? '+' : ($payment->status === 'refunded' ? '-' : '') }}₹{{ number_format($payment->amount, 2) }}
+                        </strong>
+                        <div><span class="badge {{ $payment->status }}">{{ ucfirst($payment->status) }}</span></div>
+                    </div>
+                </div>
+                @endforeach
+            @else
+                <div class="payment-row">
+                    <div><strong>No transactions yet</strong><div style="font-size:12px;color:var(--muted)">Once users buy tickets, payments will appear here.</div></div>
+                    <div style="text-align:right"><strong style="color:var(--green)">₹0.00</strong><div><span class="badge pending">Pending</span></div></div>
+                </div>
+            @endif
           </div>
         </div>
       </div>

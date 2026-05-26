@@ -11,7 +11,10 @@ class Event extends Model
 
     protected $casts = [
         'event_date' => 'date',
+        'ticket_price' => 'decimal:2',
     ];
+
+    protected $appends = ['registration_closed'];
 
     protected $fillable = [
         'event_organizer_id',
@@ -29,6 +32,7 @@ class Event extends Model
         'contact_website',
         'contact_social',
         'banner_image',
+        'ticket_price',
         'status',
         'disapproval_reason',
     ];

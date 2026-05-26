@@ -1,0 +1,74 @@
+Project Name: UniPortal (Event Management System)
+
+1. Project Overview
+-------------------
+UniPortal is a comprehensive Event Management System built with the Laravel (PHP) framework. It provides a platform for organizing, discovering, and attending events. The system is designed to handle different types of users, offering tailored features for event organizers, attendees, and platform administrators.
+
+2. User Roles and Capabilities
+------------------------------
+The system operates based on three primary user roles:
+
+a. Admin (Administrator):
+   - The central authority managing the entire platform.
+   - Has access to a dedicated Admin Dashboard.
+
+b. Event Organizer (Proposer):
+   - Users who want to host and manage events.
+   - Must be approved by an Admin before they can fully utilize the platform.
+   - Has access to an Organizer Dashboard.
+
+c. End-User (Attendee / Normal User):
+   - General users who visit the platform to discover and register for events.
+   - Has access to a standard User Dashboard.
+
+3. Detailed Features and How They Work
+--------------------------------------
+
+A. User Authentication & Approval System
+   - Registration/Login: Users can sign up and log in.
+   - Approval Flow: When a new Event Organizer (Proposer) registers, their account goes into a "Pending" state. The Admin must review and "Approve" or "Reject" them.
+   - Maintenance Mode: Admins can toggle a maintenance mode that restricts access for non-admins during system updates.
+
+B. Event Management (Organizers & Admins)
+   - Event Creation: Organizers can create events with details (title, description, location, date, theme, category).
+   - Event Moderation: Once an organizer creates an event, it may need Admin approval. Admins can approve, reject, or ask for revisions.
+   - Publishing: Organizers can publish or unpublish their approved events so they appear to the public.
+
+C. Event Discovery & Registration (End-Users)
+   - Discovery: Users can browse published public events on the platform.
+   - Registration: Users can register/buy tickets for an event.
+   - Feedback: After an event, users can submit feedback.
+
+D. Attendee Management (Organizers)
+   - Organizers can view a list of attendees who registered for their events.
+   - They can manage attendee statuses by confirming, approving, disapproving, or removing them.
+
+E. Messaging & Communication
+   - The platform includes a built-in messaging system (chat).
+   - End-users can message Event Organizers regarding the events they registered for.
+   - Organizers can message their attendees and Admins.
+   - Admins can send notifications to users.
+
+F. Payments System
+   - The system supports processing payments for event registrations.
+   - End-users can complete payments for tickets.
+   - Organizers can track their financial metrics on their dashboard, including Total Revenue, Pending Payouts, and Total Refunds.
+
+G. Admin Panel Features
+   - Dashboard: High-level overview of platform metrics.
+   - Users Management: View all users, approve/reject pending users, or delete users.
+   - Events Management: Approve, reject, or request revisions for submitted events.
+   - Organizers Management: Specifically manage event organizers.
+   - System Settings: Configure website settings, security, and maintenance mode.
+   - Reports & Analytics: View platform reports.
+   - Notifications: Send global or targeted notifications to users.
+   - Activity Logs: Track system activities and audits.
+
+4. Architecture & Technical Details
+-----------------------------------
+- Framework: Laravel (MVC Architecture - Model, View, Controller)
+- Models: User, Event, Registration, Payment, Message, Feedback, Setting
+- Controllers: Handle business logic (e.g., EventController, AdminController, MessageController, PaymentController, RegistrationController).
+- Routing: Organized cleanly in routes/web.php with middleware used heavily to protect routes based on authentication (auth) and roles (admin, approved).
+- Views: Blade templating engine is used for rendering dynamic HTML dashboards and pages.
+- Database: Uses Laravel's Eloquent ORM and database seeders/migrations to structure data (e.g., seeding default Admin, Proposer, and User accounts).

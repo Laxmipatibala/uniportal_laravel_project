@@ -23,7 +23,7 @@ class MessageController extends Controller
             return back()->with('error', 'You cannot send a message to yourself.');
         }
 
-        Message::create([
+        $message = Message::create([
             'sender_id' => $sender->id,
             'sender_name' => $sender->name,
             'recipient_id' => $recipient->id,
@@ -33,7 +33,16 @@ class MessageController extends Controller
         ]);
 
         if ($request->wantsJson()) {
-            return response()->json(['success' => true]);
+            return response()->json([
+                'success' => true,
+                'id' => $message->id,
+                'body' => $message->body,
+                'sender_id' => $message->sender_id,
+                'recipient_id' => $message->recipient_id,
+                'sender_name' => $message->sender_name,
+                'created_at' => $message->created_at->format('Y-m-d H:i:s'),
+                'created_at_display' => $message->created_at->format('M d, Y h:i A'),
+            ]);
         }
 
         return back()->with('success', 'Message sent successfully.');
@@ -104,6 +113,22 @@ class MessageController extends Controller
         }
 
         return back()->with('success', 'Message updated successfully.');
+    }
+
+    // Mark all messages from a specific user to the current user as read
+    public function markConversationRead(User $user)
+    {
+        $current = Auth::user();
+        if ($current->id === $user->id) {
+            return response()->json(['success' => false, 'message' => 'Invalid user'], 400);
+        }
+
+        $updated = Message::where('sender_id', $user->id)
+            ->where('recipient_id', $current->id)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return response()->json(['success' => true, 'updated' => $updated]);
     }
 
     public function destroy(Message $message)

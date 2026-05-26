@@ -337,8 +337,9 @@ tr:hover td{background:rgba(108,99,255,.04);}
   display:grid;grid-template-columns:280px 1fr;
   height:calc(100vh - 230px);border-radius:22px;
   overflow:hidden;border:1px solid var(--border);
+  align-items:flex-start;
 }
-.msg-list{background:var(--card);border-right:1px solid var(--border);overflow-y:auto;min-height:0;}
+.msg-list{background:var(--card);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;height:100%;max-height:100%;min-height:0;}
 .msg-item{
   padding:16px 20px;cursor:pointer;
   border-bottom:1px solid var(--border);transition:.2s;
@@ -346,7 +347,7 @@ tr:hover td{background:rgba(108,99,255,.04);}
 .msg-item:hover,.msg-item.active{background:rgba(108,99,255,.07);}
 .msg-item strong{display:block;font-size:14px;}
 .msg-item span{font-size:12px;color:var(--muted);}
-.msg-panel{background:var(--card);display:flex;flex-direction:column;min-height:0;}
+.msg-panel{background:var(--card);display:flex;flex-direction:column;min-height:0;height:100%;}
 .msg-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;}
 .msg-header-avatar{width:44px;height:44px;border-radius:50%;background:rgba(108,99,255,.12);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;}
 .msg-header-info span{display:block;font-size:13px;color:var(--muted);margin-top:4px;}
@@ -471,6 +472,37 @@ tr:hover td{background:rgba(108,99,255,.04);}
 </style>
 
 <div class="shell">
+  @php
+    $activePage = old('activePage', session('activePage', 'dashboard'));
+    $pageTitles = [
+      'dashboard' => 'My Dashboard',
+      'events' => 'My Events',
+      'create' => 'Create Event',
+      'approvals' => 'Approval Status',
+      'attendees' => 'Attendees',
+      'tickets' => 'Tickets',
+      'payments' => 'Payments',
+      'analytics' => 'Analytics',
+      'messages' => 'Messages',
+      'notifications' => 'Notifications',
+      'profile' => 'My Profile',
+    ];
+    $pageSubs = [
+      'dashboard' => 'Welcome back — manage your events and activity.',
+      'events' => 'Create, manage and publish your events.',
+      'create' => 'Submit a new event for admin approval.',
+      'approvals' => 'Track the status of your submitted events.',
+      'attendees' => 'View and manage event registrations.',
+      'tickets' => 'Monitor ticket sales for your events.',
+      'payments' => 'View your revenue and payouts.',
+      'analytics' => 'Event performance and engagement stats.',
+      'messages' => 'Communicate with admin and attendees.',
+      'notifications' => 'Your platform notifications.',
+      'profile' => 'Manage your organizer profile and settings.',
+    ];
+    $pageTitle = $pageTitles[$activePage] ?? $pageTitles['dashboard'];
+    $pageSub = $pageSubs[$activePage] ?? $pageSubs['dashboard'];
+  @endphp
 
   {{-- ═══════════════════════════════════════════════════════
        SIDEBAR
@@ -485,49 +517,49 @@ tr:hover td{background:rgba(108,99,255,.04);}
     </div>
 
     <div class="sidebar-menu">
-      <button class="sb-item active"
+      <button class="sb-item {{ $activePage === 'dashboard' ? 'active' : '' }}"
         data-page="dashboard"
         data-title="My Dashboard"
         data-sub="Welcome back — manage your events and activity.">
         🏠 Dashboard
       </button>
-      <button class="sb-item"
+      <button class="sb-item {{ $activePage === 'events' ? 'active' : '' }}"
         data-page="events"
         data-title="My Events"
         data-sub="Create, manage and publish your events.">
         📅 My Events
       </button>
-      <button class="sb-item"
+      <button class="sb-item {{ $activePage === 'create' ? 'active' : '' }}"
         data-page="create"
         data-title="Create Event"
         data-sub="Submit a new event for admin approval.">
         ➕ Create Event
       </button>
-      <button class="sb-item"
+      <button class="sb-item {{ $activePage === 'approvals' ? 'active' : '' }}"
         data-page="approvals"
         data-title="Approval Status"
         data-sub="Track the status of your submitted events.">
         📋 Approval Status
       </button>
-      <button class="sb-item"
+      <button class="sb-item {{ $activePage === 'attendees' ? 'active' : '' }}"
         data-page="attendees"
         data-title="Attendees"
         data-sub="View and manage event registrations.">
         👥 Attendees
       </button>
-      <button class="sb-item"
+      <button class="sb-item {{ $activePage === 'tickets' ? 'active' : '' }}"
         data-page="tickets"
         data-title="Tickets"
         data-sub="Monitor ticket sales for your events.">
         🎟 Tickets
       </button>
-      <button class="sb-item"
+      <button class="sb-item {{ $activePage === 'payments' ? 'active' : '' }}"
         data-page="payments"
         data-title="Payments"
         data-sub="View your revenue and payouts.">
         💳 Payments
       </button>
-      <button class="sb-item"
+      <button class="sb-item {{ $activePage === 'analytics' ? 'active' : '' }}"
         data-page="analytics"
         data-title="Analytics"
         data-sub="Event performance and engagement stats.">
@@ -538,20 +570,20 @@ tr:hover td{background:rgba(108,99,255,.04);}
           return $conv->messages->where('sender_id', '!=', auth()->id())->where('is_read', false)->count();
         });
       @endphp
-      <button class="sb-item"
+      <button class="sb-item {{ $activePage === 'messages' ? 'active' : '' }}"
         data-page="messages"
         data-title="Messages"
         data-sub="Communicate with admin and attendees.">
         💬 Messages
         <span class="sb-badge {{ $totalUnreadMessages > 0 ? 'active' : '' }}" id="msgBadge">{{ $totalUnreadMessages > 0 ? $totalUnreadMessages : '' }}</span>
       </button>
-      <button class="sb-item"
+      <button class="sb-item {{ $activePage === 'notifications' ? 'active' : '' }}"
         data-page="notifications"
         data-title="Notifications"
         data-sub="Your platform notifications.">
         🔔 Notifications
       </button>
-      <button class="sb-item"
+      <button class="sb-item {{ $activePage === 'profile' ? 'active' : '' }}"
         data-page="profile"
         data-title="My Profile"
         data-sub="Manage your organizer profile and settings.">
@@ -575,13 +607,19 @@ tr:hover td{background:rgba(108,99,255,.04);}
     {{-- Topbar --}}
     <div class="topbar">
       <div class="topbar-left">
-        <h2 id="pageTitle">My Dashboard</h2>
-        <p id="pageSub">Welcome back — manage your events and activity.</p>
+        <h2 id="pageTitle">{{ $pageTitle }}</h2>
+        <p id="pageSub">{{ $pageSub }}</p>
       </div>
       <div class="top-actions">
         <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">☀️</button>
         <div class="profile">
-          <div class="profile-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</div>
+          <div class="profile-avatar">
+            @if(auth()->user()->profile_photo)
+              <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="Profile photo" style="width:100%;height:100%;border-radius:inherit;object-fit:cover;" />
+            @else
+              {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+            @endif
+          </div>
           <div class="profile-info">
             <strong>{{ auth()->user()->name }}</strong>
             <span>Event Organizer</span>
@@ -595,7 +633,7 @@ tr:hover td{background:rgba(108,99,255,.04);}
       {{-- ══════════════════════════════════════════════════
            1. DASHBOARD
       ═══════════════════════════════════════════════════ --}}
-      <div class="page-section active" id="page-dashboard">
+      <div class="page-section {{ $activePage === 'dashboard' ? 'active' : '' }}" id="page-dashboard">
 
         @if(session('success'))
           <div class="alert-bar">✓ {{ session('success') }}</div>
@@ -802,7 +840,7 @@ tr:hover td{background:rgba(108,99,255,.04);}
         <div class="card">
           <div class="card-header"><div class="card-title">Event Details</div></div>
           <div class="card-body">
-            <form method="POST" action="{{ route('events.store') }}">
+            <form method="POST" action="{{ route('events.store') }}" enctype="multipart/form-data">
               @csrf
 
               @if($errors->any())
@@ -1259,7 +1297,10 @@ tr:hover td{background:rgba(108,99,255,.04);}
       ═══════════════════════════════════════════════════ --}}
       <div class="page-section" id="page-messages">
         <div class="section-header">
-          <div><h3>Messages</h3><p>Communicate with admin and attendees.</p></div>
+          <div>
+            <h3>Messages</h3>
+            <p>Communicate with admin and attendees.</p>
+          </div>
         </div>
 
         <div class="msg-layout">
@@ -1392,7 +1433,7 @@ tr:hover td{background:rgba(108,99,255,.04);}
       {{-- ══════════════════════════════════════════════════
            11. MY PROFILE
       ═══════════════════════════════════════════════════ --}}
-      <div class="page-section" id="page-profile">
+      <div class="page-section {{ $activePage === 'profile' ? 'active' : '' }}" id="page-profile">
         <div class="section-header">
           <div><h3>My Profile</h3><p>Manage your organizer details and preferences.</p></div>
         </div>
@@ -1404,30 +1445,42 @@ tr:hover td{background:rgba(108,99,255,.04);}
             <div class="card-body">
               <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
                 @csrf @method('PATCH')
+                <input type="hidden" name="activePage" value="profile" />
+
+                @if(session('status') === 'profile-updated')
+                  <div class="alert-bar">✅ Profile saved successfully.</div>
+                @endif
+
                 <div class="form-grid" style="grid-template-columns:1fr">
                   <div class="form-field">
                     <label>Full Name</label>
-                    <input type="text" name="name" value="{{ auth()->user()->name }}" required/>
+                    <input type="text" name="name" value="{{ old('name', auth()->user()->name) }}" required/>
+                    @error('name')<div class="ferr">{{ $message }}</div>@enderror
                   </div>
                   <div class="form-field">
                     <label>Email</label>
-                    <input type="email" name="email" value="{{ auth()->user()->email }}" required/>
+                    <input type="email" name="email" value="{{ old('email', auth()->user()->email) }}" required/>
+                    @error('email')<div class="ferr">{{ $message }}</div>@enderror
                   </div>
                   <div class="form-field">
                     <label>Phone</label>
-                    <input type="text" name="phone" value="{{ auth()->user()->phone ?? '' }}" placeholder="+91 xxxxx xxxxx"/>
+                    <input type="text" name="phone" value="{{ old('phone', auth()->user()->phone ?? '') }}" placeholder="+91 xxxxx xxxxx"/>
+                    @error('phone')<div class="ferr">{{ $message }}</div>@enderror
                   </div>
                   <div class="form-field">
                     <label>Organization / Club</label>
-                    <input type="text" name="organization" value="{{ auth()->user()->organization ?? '' }}" placeholder="e.g. Music Society"/>
+                    <input type="text" name="organization" value="{{ old('organization', auth()->user()->organization ?? '') }}" placeholder="e.g. Music Society"/>
+                    @error('organization')<div class="ferr">{{ $message }}</div>@enderror
                   </div>
                   <div class="form-field">
                     <label>Bio</label>
-                    <textarea name="bio" rows="3" placeholder="Tell us about yourself…">{{ auth()->user()->bio ?? '' }}</textarea>
+                    <textarea name="bio" rows="3" placeholder="Tell us about yourself…">{{ old('bio', auth()->user()->bio ?? '') }}</textarea>
+                    @error('bio')<div class="ferr">{{ $message }}</div>@enderror
                   </div>
                   <div class="form-field">
                     <label>Profile Photo</label>
                     <input type="file" name="profile_photo" accept="image/*"/>
+                    @error('profile_photo')<div class="ferr">{{ $message }}</div>@enderror
                   </div>
                 </div>
                 <button type="submit" class="btn-submit">💾 Save Profile</button>
@@ -1439,7 +1492,8 @@ tr:hover td{background:rgba(108,99,255,.04);}
             <div class="setting-card">
               <h4>🔔 Notification Preferences</h4>
               <form method="POST" action="{{ route('organizer.notifications.prefs') }}">
-                @csrf @method('PUT')
+                @csrf
+                <input type="hidden" name="activePage" value="profile" />
                 <div class="toggle-row">
                   <span>Email on event approval</span>
                   <button type="button" class="toggle {{ auth()->user()->notif_approval ? 'on' : '' }}"
@@ -1467,13 +1521,21 @@ tr:hover td{background:rgba(108,99,255,.04);}
               <h4>🔐 Change Password</h4>
               <form method="POST" action="{{ route('password.update') }}">
                 @csrf @method('PUT')
+                <input type="hidden" name="activePage" value="profile" />
+
+                @if(session('status') === 'password-updated')
+                  <div class="alert-bar">✅ Password updated successfully.</div>
+                @endif
+
                 <div class="form-field" style="margin-bottom:12px">
                   <label>Current Password</label>
                   <input type="password" name="current_password" placeholder="••••••••"/>
+                  @error('current_password')<div class="ferr">{{ $message }}</div>@enderror
                 </div>
                 <div class="form-field" style="margin-bottom:12px">
                   <label>New Password</label>
                   <input type="password" name="password" placeholder="••••••••"/>
+                  @error('password')<div class="ferr">{{ $message }}</div>@enderror
                 </div>
                 <div class="form-field" style="margin-bottom:16px">
                   <label>Confirm New Password</label>
@@ -1551,6 +1613,17 @@ document.querySelectorAll('.sb-item').forEach(item => {
     if (target) target.classList.add('active');
   });
 });
+
+const currentActiveButton = document.querySelector('.sb-item.active');
+if (currentActiveButton) {
+  const targetSection = document.getElementById('page-' + currentActiveButton.dataset.page);
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  if (targetSection) {
+    targetSection.classList.add('active');
+    document.getElementById('pageTitle').textContent = currentActiveButton.dataset.title;
+    document.getElementById('pageSub').textContent   = currentActiveButton.dataset.sub;
+  }
+}
 
 function navTo(page) {
   const btn = document.querySelector('[data-page="' + page + '"]');
@@ -1884,11 +1957,6 @@ function deleteMessage() {
     alert('Unable to delete message.');
   });
 }
-
-document.addEventListener('DOMContentLoaded', function() {
-  // No automatic conversation should open on page load.
-  // The organizer must click a sender first to view the chat.
-});
 
 document.getElementById('msgInput')?.addEventListener('keydown', e => {
   if (e.key === 'Enter') return;

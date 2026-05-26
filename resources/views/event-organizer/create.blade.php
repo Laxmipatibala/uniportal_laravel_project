@@ -157,6 +157,13 @@ body{background:var(--bg)!important;font-family:'DM Sans',sans-serif;transition:
                             </div>
                             @error('location')<div class="ferr">{{ $message }}</div>@enderror
                         </div>
+                        <div class="grp">
+                            <label class="lbl">Ticket Price (₹) <span class="req">*</span></label>
+                            <div class="wrap"><span class="ico">💳</span>
+                                <input class="inp" type="number" name="ticket_price" value="{{ old('ticket_price', 0) }}" min="0" step="0.01" required />
+                            </div>
+                            @error('ticket_price')<div class="ferr">{{ $message }}</div>@enderror
+                        </div>
                     </div>
                 </div>
 

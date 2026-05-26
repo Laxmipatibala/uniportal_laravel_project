@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Event;
 use App\Models\Message;
 use App\Models\Registration;
+use App\Models\Payment;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -56,6 +57,11 @@ class AdminController extends Controller
         $registrations = Registration::with(['user', 'event.organizer'])->latest()->take(10)->get();
         $ticketedEvents = Event::latest()->take(10)->get();
         $upcomingEvents = Event::whereDate('event_date', '>=', now())->count();
+        $payments = Payment::with(['user', 'event'])->latest()->take(10)->get();
+        $totalRevenue = Payment::where('status', 'completed')->where('type', 'sale')->sum('amount');
+        $totalTickets = Payment::where('type', 'sale')->count();
+        $pendingPayout = Payment::where('status', 'pending')->sum('amount');
+        $totalRefunds = Payment::where('type', 'refund')->sum('amount');
         $maintenanceMode = Setting::where('id', 1)->first()?->maintenance_mode ?? false;
 
         $stats = [
@@ -65,7 +71,7 @@ class AdminController extends Controller
             'total_events' => $totalEvents,
         ];
 
-        return view('admin.dashboard', compact('conversations', 'totalUnreadMessages', 'totalUsers', 'pendingUsers', 'totalEvents', 'pendingEvents', 'allEvents', 'messageRecipients', 'stats', 'recentUsers', 'dashboardUsers', 'dashboardOrganizers', 'organizers', 'registrations', 'ticketedEvents', 'upcomingEvents', 'maintenanceMode'));
+        return view('admin.dashboard', compact('conversations', 'totalUnreadMessages', 'totalUsers', 'pendingUsers', 'totalEvents', 'pendingEvents', 'allEvents', 'messageRecipients', 'stats', 'recentUsers', 'dashboardUsers', 'dashboardOrganizers', 'organizers', 'registrations', 'ticketedEvents', 'upcomingEvents', 'payments', 'totalRevenue', 'pendingPayout', 'totalRefunds', 'totalTickets', 'maintenanceMode'));
     }
 
     public function getUnreadMessageCount()

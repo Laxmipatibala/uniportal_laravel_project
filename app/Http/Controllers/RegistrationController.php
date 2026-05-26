@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
+use App\Models\Payment;
 use App\Models\Registration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,6 +16,10 @@ class RegistrationController extends Controller
 
         if ($event->status !== 'published') {
             return back()->with('error', 'This event is not open for registration.');
+        }
+
+        if ($event->event_date && $event->event_date->isPast()) {
+            return back()->with('error', 'Registration has been closed because this event date has already passed.');
         }
 
         if ($event->event_organizer_id === $user->id) {
@@ -33,14 +38,30 @@ class RegistrationController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
-        Registration::create([
+        $registration = Registration::create([
             'user_id' => $user->id,
             'event_id' => $event->id,
-            'status' => 'pending',
+            'status' => $event->ticket_price > 0 ? 'pending' : 'confirmed',
             'notes' => $validated['notes'] ?? null,
         ]);
 
-        return back()->with('success', 'Registration submitted. The organizer will confirm your attendance soon.');
+        $payment = Payment::create([
+            'user_id' => $user->id,
+            'event_id' => $event->id,
+            'registration_id' => $registration->id,
+            'amount' => $event->ticket_price,
+            'method' => $event->ticket_price > 0 ? 'card' : 'free',
+            'status' => $event->ticket_price > 0 ? 'pending' : 'completed',
+            'type' => 'sale',
+            'description' => 'Ticket — ' . $event->title,
+            'meta' => $event->ticket_price > 0 ? null : ['free_ticket' => true],
+        ]);
+
+        if ($event->ticket_price > 0) {
+            return redirect()->route('dashboard')->with('success', 'Registration submitted. Complete the payment in your dashboard to confirm your ticket.');
+        }
+
+        return back()->with('success', 'Registration submitted and confirmed. Your ticket is booked.');
     }
 
     public function show(Registration $registration)

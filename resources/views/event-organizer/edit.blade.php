@@ -62,7 +62,7 @@ body{background:var(--bg)!important;font-family:'DM Sans',sans-serif;transition:
         </div>
 
         <div class="card">
-            <form method="POST" action="{{ route('events.update', $event) }}">
+            <form id="eventEditForm" method="POST" action="{{ route('events.update', $event) }}" enctype="multipart/form-data">
                 @csrf @method('PUT')
 
                 <div class="sec">
@@ -121,6 +121,12 @@ body{background:var(--bg)!important;font-family:'DM Sans',sans-serif;transition:
                             <label class="lbl">City / Location <span class="req">*</span></label>
                             <div class="wrap"><span class="ico">📍</span>
                                 <input class="inp" type="text" name="location" value="{{ old('location',$event->location) }}" required />
+                            </div>
+                        </div>
+                        <div class="grp">
+                            <label class="lbl">Ticket Price (₹) <span class="req">*</span></label>
+                            <div class="wrap"><span class="ico">💳</span>
+                                <input class="inp" type="number" name="ticket_price" value="{{ old('ticket_price',$event->ticket_price) }}" min="0" step="0.01" required />
                             </div>
                         </div>
                     </div>
@@ -186,5 +192,13 @@ document.querySelectorAll('.chip').forEach(l=>{l.addEventListener('click',()=>{d
 document.querySelectorAll('.scard').forEach(c=>{c.addEventListener('click',()=>{document.querySelectorAll('.scard').forEach(x=>x.classList.remove('on'));c.classList.add('on');c.querySelector('input').checked=true;});});
 function toggleMode(){const s=document.getElementById('shell');s.classList.toggle('light');const l=s.classList.contains('light');document.getElementById('dmKnob').textContent=l?'🌞':'🌙';localStorage.setItem('uniportal_mode',l?'light':'dark');}
 if(localStorage.getItem('uniportal_mode')==='light'){document.getElementById('shell').classList.add('light');document.getElementById('dmKnob').textContent='🌞';}
+
+document.getElementById('eventEditForm')?.addEventListener('submit', function (event) {
+    const submitButton = this.querySelector('button[type="submit"]');
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = 'Updating...';
+    }
+});
 </script>
 </x-app-layout>

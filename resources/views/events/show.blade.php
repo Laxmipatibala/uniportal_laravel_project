@@ -79,6 +79,10 @@ body{background:var(--bg)!important;font-family:'DM Sans',sans-serif;transition:
                 </div>
                 <h1 class="title">{{ $event->title }}</h1>
                 <p class="desc">{{ $event->description }}</p>
+                <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                    <div style="font-size:14px;color:var(--text);font-weight:600;">Ticket Price:</div>
+                    <div style="font-size:18px;font-weight:700;color:#38bdf8;">{{ $event->ticket_price > 0 ? '₹'.number_format($event->ticket_price, 2) : 'Free' }}</div>
+                </div>
             </div>
 
             <div class="body">
@@ -90,6 +94,13 @@ body{background:var(--bg)!important;font-family:'DM Sans',sans-serif;transition:
                     <div class="info-block"><div class="info-ico">🧑‍💼</div><div><div class="info-lbl">Organizer</div><div class="info-val">{{ $event->organizer_name }}</div></div></div>
                     <div class="info-block"><div class="info-ico">📋</div><div><div class="info-lbl">Posted On</div><div class="info-val">{{ $event->created_at->format('d M Y') }}</div></div></div>
                 </div>
+
+                @if($registrationClosed)
+                    <div class="contact-form" style="background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.25);color:#b91c1c;">
+                        <p style="margin:0;font-weight:700;">This event is now closed for registration.</p>
+                        <p style="margin:.65rem 0 0;color:var(--muted);">The event date has passed, so new registrations are no longer accepted.</p>
+                    </div>
+                @endif
 
                 {{-- Contact --}}
                 @if($event->contact_email || $event->contact_phone || $event->contact_website || $event->contact_social)
@@ -120,6 +131,16 @@ body{background:var(--bg)!important;font-family:'DM Sans',sans-serif;transition:
 
                 @if(auth()->check() && auth()->id() !== $event->event_organizer_id && $event->status === 'published')
                     <div class="actions" style="flex-direction:column;align-items:stretch;gap:18px;">
+                        @if($registrationClosed)
+                        <div class="contact-form" style="background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.25);color:#b91c1c;">
+                            <p style="margin:0;font-weight:700;">Registration has been closed.</p>
+                            <p style="margin:.65rem 0 0;color:var(--muted);">
+                                The event date has passed, so ticket registration is no longer available.
+                            </p>
+                        </div>
+                        @endif
+
+                        @if(! $registrationClosed)
                         <form method="POST" action="{{ route('events.register', $event) }}" class="contact-form">
                             @csrf
                             <div>
@@ -132,6 +153,7 @@ body{background:var(--bg)!important;font-family:'DM Sans',sans-serif;transition:
                                 <button class="act primary">✅ Register</button>
                             @endif
                         </form>
+                        @endif
 
                         <form method="POST" action="{{ route('messages.send') }}" class="contact-form">
                             @csrf

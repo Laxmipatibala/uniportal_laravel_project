@@ -163,6 +163,7 @@
         /* Profile dropdown */
         .profile-wrap {
             position: relative;
+            z-index: 60;
         }
         .profile-btn {
             display: flex;
@@ -231,6 +232,10 @@
             box-shadow: 0 10px 40px rgba(0,0,0,0.1), 0 2px 8px rgba(0,0,0,0.06);
             overflow: hidden;
             z-index: 100;
+            display: none;
+        }
+        .profile-dropdown.show {
+            display: block;
         }
         .dropdown-header {
             padding: 12px 14px 10px;
@@ -492,7 +497,7 @@
 
                 {{-- Profile dropdown --}}
                 <div class="profile-wrap" x-data="{ open: false }">
-                    <button class="profile-btn" @click="open = !open" @click.outside="open = false">
+                    <button id="profileDropdownToggle" class="profile-btn" aria-expanded="false" @click="open = !open" @click.outside="open = false">
                         <div class="profile-avatar">
                             {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
                         </div>
@@ -506,15 +511,14 @@
                         </svg>
                     </button>
 
-                    <div class="profile-dropdown"
+                    <div id="profileDropdownMenu" class="profile-dropdown"
                          x-show="open"
                          x-transition:enter="transition ease-out duration-100"
                          x-transition:enter-start="opacity-0 translate-y-1"
                          x-transition:enter-end="opacity-100 translate-y-0"
                          x-transition:leave="transition ease-in duration-75"
                          x-transition:leave-start="opacity-100 translate-y-0"
-                         x-transition:leave-end="opacity-0 translate-y-1"
-                         style="display:none;">
+                         x-transition:leave-end="opacity-0 translate-y-1">
 
                         {{-- Header --}}
                         <div class="dropdown-header">
@@ -685,5 +689,28 @@
         @endauth
 
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggle = document.getElementById('profileDropdownToggle');
+            const menu = document.getElementById('profileDropdownMenu');
+            if (!toggle || !menu) return;
+
+            toggle.addEventListener('click', function (event) {
+                menu.classList.toggle('show');
+                const expanded = menu.classList.contains('show');
+                toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!toggle.contains(event.target) && !menu.contains(event.target)) {
+                    if (menu.classList.contains('show')) {
+                        menu.classList.remove('show');
+                        toggle.setAttribute('aria-expanded', 'false');
+                    }
+                }
+            });
+        });
+    </script>
 
 </nav>

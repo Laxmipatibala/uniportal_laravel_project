@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Payment;
 
 class User extends Authenticatable
 {
@@ -18,7 +19,11 @@ class User extends Authenticatable
         'role',
         'status',
         'approval_status',
-        'disapproval_reason',   // ← added
+        'disapproval_reason',
+        'phone',
+        'organization',
+        'bio',
+        'profile_photo',
     ];
 
     protected $hidden = [
@@ -53,6 +58,11 @@ class User extends Authenticatable
     public function registrations()
     {
         return $this->hasMany(Registration::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
     }
 
     public function sentMessages()

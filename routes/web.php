@@ -7,9 +7,11 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\PublicEventController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\PaymentController;
 use App\Models\User;
 use App\Models\Event;
 use App\Models\Registration;
+use App\Models\Payment;
 use App\Models\Message;
 
 /*
@@ -137,9 +139,27 @@ Route::middleware(['auth', 'approved', 'maintenance'])->group(function () {
                 ->values();
 
             $adminUsers = User::where('role', 'admin')->get();
+            $adminUser = $adminUsers->first();
+            if ($adminUser && ! $conversations->contains(fn($conv) => $conv->user->id === $adminUser->id)) {
+                $conversations->prepend((object) [
+                    'user' => $adminUser,
+                    'lastMessage' => null,
+                    'messages' => collect(),
+                ]);
+            }
+
+            $payments = Payment::with(['user', 'event'])
+                ->whereHas('event', fn($query) => $query->where('event_organizer_id', $user->id))
+                ->latest()
+                ->get();
+
+            $totalRevenue = $payments->where('status', 'completed')->where('type', 'sale')->sum('amount');
+            $pendingPayout = $payments->where('status', 'pending')->sum('amount');
+            $totalRefunds = $payments->where('type', 'refund')->sum('amount');
+
             $maintenanceMode = \App\Models\Setting::where('id', 1)->first()?->maintenance_mode ?? false;
 
-            return view('event-organizer.dashboard', compact('events', 'attendees', 'totalTickets', 'totalRevenue', 'conversations', 'adminUsers', 'maintenanceMode'));
+            return view('event-organizer.dashboard', compact('events', 'attendees', 'totalTickets', 'totalRevenue', 'pendingPayout', 'totalRefunds', 'payments', 'conversations', 'adminUsers', 'maintenanceMode'));
         }
 
         /*
@@ -170,20 +190,65 @@ Route::middleware(['auth', 'approved', 'maintenance'])->group(function () {
 
                 return (object) [
                     'user' => $other,
-                    'lastMessage' => $latest,
-                    'messages' => $group->sortBy('created_at'),
+                    'lastMessage' => (object) [
+                        'body' => $latest->body,
+                        'created_at' => $latest->created_at,
+                    ],
+                    'messages' => $group->sortBy('created_at')->map(function ($message) {
+                        return (object) [
+                            'id' => $message->id,
+                            'body' => $message->body,
+                            'sender_id' => $message->sender_id,
+                            'sender_name' => $message->sender?->name ?? $message->sender_name,
+                            'recipient_id' => $message->recipient_id,
+                            'is_read' => $message->is_read,
+                            'created_at' => $message->created_at,
+                        ];
+                    }),
                 ];
             })
             ->values();
+
+        $adminUser = User::where('role', 'admin')->first();
+        if ($adminUser && ! $conversations->contains(fn($conv) => $conv->user->id === $adminUser->id)) {
+            $conversations->prepend((object) [
+                'user' => $adminUser,
+                'lastMessage' => null,
+                'messages' => collect(),
+            ]);
+        }
+
+        foreach ($registrations as $registration) {
+            $organizer = $registration->event?->organizer;
+            if (! $organizer) {
+                continue;
+            }
+
+            if ($conversations->contains(fn($conv) => $conv->user->id === $organizer->id)) {
+                continue;
+            }
+
+            $preview = 'Chat about ' . ($registration->event?->title ?? 'your event');
+            $conversations->push((object) [
+                'user' => $organizer,
+                'lastMessage' => (object) ['body' => $preview, 'created_at' => null],
+                'messages' => collect(),
+            ]);
+        }
 
         $unreadNotifications = Message::where('recipient_id', $user->id)
             ->where('is_read', false)
             ->count();
 
-        $adminUser = User::where('role', 'admin')->first();
+        $payments = Payment::with(['event', 'registration'])
+            ->where('user_id', $user->id)
+            ->latest()
+            ->get();
+
+        $pendingPayments = $payments->where('status', 'pending');
         $maintenanceMode = \App\Models\Setting::where('id', 1)->first()?->maintenance_mode ?? false;
 
-        return view('user.dashboard', compact('publishedEvents', 'registrations', 'conversations', 'unreadNotifications', 'adminUser', 'maintenanceMode'));
+        return view('user.dashboard', compact('publishedEvents', 'registrations', 'conversations', 'unreadNotifications', 'adminUser', 'payments', 'pendingPayments', 'maintenanceMode'));
 
     })->name('dashboard');
 
@@ -253,6 +318,9 @@ Route::middleware(['auth', 'approved', 'maintenance'])->group(function () {
     Route::post('/events/{event}/register', [RegistrationController::class, 'store'])
         ->name('events.register');
 
+    Route::post('/payments/{payment}/complete', [PaymentController::class, 'complete'])
+        ->name('payments.complete');
+
     Route::get('/organizer/attendees/{registration}', [RegistrationController::class, 'show'])
         ->name('organizer.attendees.show');
 
@@ -280,6 +348,9 @@ Route::middleware(['auth', 'approved', 'maintenance'])->group(function () {
 
     Route::patch('/messages/{message}', [MessageController::class, 'update'])
         ->name('messages.update');
+
+    Route::post('/messages/mark-read/{user}', [MessageController::class, 'markConversationRead'])
+        ->name('messages.markConversationRead');
 
     Route::delete('/messages/{message}', [MessageController::class, 'destroy'])
         ->name('messages.destroy');

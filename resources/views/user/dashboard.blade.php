@@ -341,22 +341,38 @@
         /* ===== Messages layout ===== */
         .msg-layout { display:grid; grid-template-columns:280px 1fr; gap:20px; margin-top:1.5rem; }
         .msg-list { background:var(--msg-bg); border:1px solid var(--msg-border); border-radius:18px; padding:18px; max-height:520px; overflow-y:auto; }
-        .msg-item { padding:14px 16px; border-radius:16px; cursor:pointer; transition:background .2s, transform .15s; margin-bottom:10px; }
+        .msg-item { position:relative; padding:14px 16px; border-radius:16px; cursor:pointer; transition:background .2s, transform .15s; margin-bottom:10px; }
         .msg-item.active, .msg-item:hover { background:rgba(56,189,248,.08); }
         .msg-item:hover { transform: translateX(3px); }
         .msg-item strong { display:block; font-size:.95rem; margin-bottom:6px; color:var(--text-primary); }
-        .msg-item span { font-size:.78rem; color:var(--text-muted); }
-        .msg-panel { background:var(--msg-bg); border:1px solid var(--msg-border); border-radius:18px; padding:20px; display:flex; flex-direction:column; min-height:520px; }
-        .msg-header { font-size:1.05rem; font-weight:700; margin-bottom:18px; color:var(--text-primary); }
-        .msg-body { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding-right:4px; }
-        .bubble { max-width:80%; padding:14px 16px; border-radius:18px; position:relative; line-height:1.6; transition: transform .2s, box-shadow .2s; }
-        .bubble:hover { transform: scale(1.02); box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
-        .bubble.in { align-self:flex-start; background:var(--bubble-in-bg); color:var(--bubble-in-color); }
-        .bubble.out { align-self:flex-end; background:var(--bubble-out-bg); color:var(--bubble-out-color); }
-        .bubble .edit-msg-btn { margin-top:10px; border:none; background:transparent; color:#2563eb; font-size:.78rem; cursor:pointer; font-weight:700; transition: color .2s; }
-        .bubble .edit-msg-btn:hover { color:#38bdf8; }
+        .msg-item span { font-size:.78rem; color:var(--text-muted); display:block; }
+        .msg-item .msg-preview { color:var(--text-muted); margin-top:6px; line-height:1.4; }
+        .msg-item .msg-time { color:rgba(71,85,105,0.85); font-size:.7rem; margin-top:4px; }
+        .msg-item .msg-unread-badge { position:absolute; top:16px; right:16px; display:inline-flex; min-width:22px; padding:.2rem .55rem; border-radius:999px; background:#dc2626; color:#fff; font-size:.72rem; font-weight:700; align-items:center; justify-content:center; }
+        .msg-panel { background:#ffffff; border:1px solid rgba(148,163,184,0.25); border-radius:18px; padding:20px; display:flex; flex-direction:column; min-height:520px; max-height:620px; color:#0f172a; }
+        .msg-header { font-size:1.05rem; font-weight:700; margin-bottom:18px; color:#0f172a; }
+        .msg-body { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding-right:8px; background:#ffffff; max-height:380px; }
+        .bubble { max-width:80%; padding:14px 16px; border-radius:18px; position:relative; line-height:1.6; transition: transform .2s, box-shadow .2s; border:1px solid transparent; }
+        .bubble:hover { transform: scale(1.02); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+        .bubble.in { align-self:flex-start; background:rgba(254,226,226,0.95); color:#991b1b; border-color:rgba(248,113,113,0.28); }
+        .bubble.out { align-self:flex-end; background:rgba(220,252,231,0.95); color:#14532d; border-color:rgba(34,197,94,0.28); }
+        .bubble .msg-actions { display:flex; justify-content:flex-end; gap:0.35rem; margin-top:10px; flex-wrap:wrap; }
+        .bubble .msg-action-btn { border:none; background:rgba(15,23,42,0.08); color:inherit; font-size:1rem; cursor:pointer; padding:8px 10px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; width:auto; min-width:40px; height:40px; font-weight:700; }
+        .bubble .msg-action-btn:hover { opacity:0.9; }
+        .bubble .msg-time { font-size:.72rem; color:rgba(71,85,105,0.8); margin-top:8px; text-align:right; }
+        .date-sep { align-self:center; background:rgba(148,163,184,0.08); color:var(--text-muted); padding:6px 12px; border-radius:999px; font-size:.82rem; margin:8px auto; text-align:center; }
+        .msg-edit-panel { display:none; background:#f8fafc; border:1px solid rgba(148,163,184,0.28); border-radius:16px; padding:16px; margin-top:18px; }
+        .msg-edit-panel.active { display:block; }
+        .msg-edit-row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; }
+        .msg-edit-input { flex:1 1 280px; padding:12px 14px; border-radius:14px; border:1px solid rgba(148,163,184,0.35); background:#ffffff; color:#0f172a; }
+        .msg-edit-actions { display:flex; gap:10px; flex-wrap:wrap; }
+        .msg-edit-actions button { padding:10px 14px; border-radius:12px; border:1px solid transparent; cursor:pointer; font-weight:700; }
+        .msg-edit-actions .save-btn { background:#22c55e; color:#ffffff; border-color:rgba(34,197,94,0.4); }
+        .msg-edit-actions .cancel-btn { background:#e2e8f0; color:#0f172a; }
+        .msg-edit-actions .delete-btn { background:#ef4444; color:#ffffff; border-color:rgba(239,68,68,0.35); }
+        .msg-edit-status { margin-top:10px; font-size:.88rem; color:#475569; }
         .msg-input-row { margin-top:16px; display:flex; gap:12px; }
-        .msg-input { flex:1; padding:14px 16px; border-radius:14px; border:1px solid var(--msg-border); background:var(--msg-input-bg); color:var(--input-color); outline:none; transition: border-color .2s, box-shadow .2s; }
+        .msg-input { flex:1; padding:14px 16px; border-radius:14px; border:1px solid rgba(148,163,184,0.25); background:#f8fafc; color:#0f172a; outline:none; transition: border-color .2s, box-shadow .2s; }
         .msg-input:focus { border-color:#38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.12); }
         .msg-send { padding:14px 18px; border-radius:14px; border:none; background:#38bdf8; color:#0f172a; font-weight:700; cursor:pointer; transition: background .2s, transform .15s, box-shadow .2s; }
         .msg-send:hover { background:#7dd3fc; transform: scale(1.04); box-shadow: 0 4px 16px rgba(56,189,248,.3); }
@@ -520,15 +536,40 @@
                 <div class="msg-layout">
                     <div class="msg-list">
                         @forelse($conversations ?? [] as $conv)
-                        <div class="msg-item {{ $loop->first ? 'active' : '' }}" data-user-id="{{ $conv->user->id }}" data-user-name="{{ $conv->user->name }}" data-conversation="{{ e(json_encode(['messages' => $conv->messages->map(fn($message) => [
-                                'id' => $message->id,
-                                'body' => $message->body,
-                                'sender_id' => $message->sender_id,
-                                'sender_name' => $message->sender->name ?? '',
-                                'created_at' => $message->created_at->format('M d, Y H:i'),
-                            ]), 'lastMessage' => $conv->lastMessage?->body])) }}" onclick="selectUserMsg(this)">
+                        @php $unreadCount = $conv->messages->where('recipient_id', auth()->id())->where('is_read', false)->count(); @endphp
+                        @php
+                            $convPayload = ['messages' => [], 'lastMessage' => null];
+                            if ($conv->messages && count($conv->messages)) {
+                                $convPayload['messages'] = collect($conv->messages)->map(function($m) {
+                                    return [
+                                        'id' => $m->id ?? null,
+                                        'body' => $m->body ?? '',
+                                        'sender_id' => $m->sender_id ?? null,
+                                        'sender_name' => $m->sender_name ?? ($m->sender?->name ?? ''),
+                                        'recipient_id' => $m->recipient_id ?? null,
+                                        'is_read' => $m->is_read ?? false,
+                                        'created_at' => isset($m->created_at) ? $m->created_at->format('Y-m-d H:i:s') : null,
+                                        'created_at_display' => isset($m->created_at) ? $m->created_at->format('M d, Y h:i A') : null,
+                                    ];
+                                })->values()->all();
+                            }
+                            if ($conv->lastMessage) {
+                                $lm = $conv->lastMessage;
+                                $convPayload['lastMessage'] = [
+                                    'body' => $lm->body ?? ($lm->body ?? ''),
+                                    'created_at' => isset($lm->created_at) ? (is_string($lm->created_at) ? $lm->created_at : $lm->created_at->format('Y-m-d H:i:s')) : null,
+                                ];
+                            }
+                        @endphp
+                        <div class="msg-item {{ $loop->first ? 'active' : '' }}" data-user-id="{{ $conv->user->id }}" data-user-name="{{ $conv->user->name }}" data-unread="{{ $unreadCount }}" data-conversation="{{ e(json_encode($convPayload)) }}" onclick="selectUserMsg(this)">
                             <strong>{{ $conv->user->name }} (ID: {{ $conv->user->id }})</strong>
-                            <span>{{ Str::limit($conv->lastMessage?->body, 30) }}</span>
+                            <span class="msg-preview">{{ Str::limit($conv->lastMessage?->body, 30) }}</span>
+                            @if($conv->lastMessage?->created_at)
+                                <span class="msg-time">{{ date('h:i A', strtotime($conv->lastMessage->created_at)) }}</span>
+                            @endif
+                            @if($unreadCount)
+                                <span class="msg-unread-badge">{{ $unreadCount }}</span>
+                            @endif
                         </div>
                         @empty
                         <div class="msg-item active">
@@ -540,17 +581,38 @@
                         <div class="msg-header"><strong id="userMsgWith">{{ $userActiveConversation->user->name ?? 'Admin' }}</strong></div>
                         <div class="msg-body" id="userMsgBody">
                             @if($userActiveConversation)
+                                @php $__prevDate = null; @endphp
                                 @foreach($userActiveConversation->messages as $message)
-                                <div class="bubble {{ $message->sender_id === auth()->id() ? 'out' : 'in' }}">
-                                  <span>{{ $message->body }}</span>
-                                  @if($message->sender_id === auth()->id())
-                                    <button type="button" class="edit-msg-btn" onclick="openUserEditMessageModal({{ $message->id }}, {!! json_encode($message->body, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!})">Edit</button>
-                                  @endif
-                                </div>
+                                    @php $__dateKey = $message->created_at?->format('Y-m-d'); @endphp
+                                    @if($__dateKey && $__dateKey !== $__prevDate)
+                                        <div class="date-sep">{{ $message->created_at->format('M d, Y') }}</div>
+                                        @php $__prevDate = $__dateKey; @endphp
+                                    @endif
+                                    <div class="bubble {{ $message->sender_id === auth()->id() ? 'out' : 'in' }}" data-message-id="{{ $message->id }}">
+                                        <span>{{ $message->body }}</span>
+                                        <div class="msg-time">{{ $message->created_at->format('h:i A') }}</div>
+                                        @if($message->sender_id === auth()->id())
+                                        <div class="msg-actions">
+                                            <button type="button" class="msg-action-btn js-edit-message" data-message-id="{{ $message->id }}" data-message-body="{{ e($message->body) }}" title="Edit message">✏️</button>
+                                        </div>
+                                        @endif
+                                    </div>
                                 @endforeach
                             @else
                                 <div class="bubble in">No messages yet. Contact the admin to ask questions about your account.</div>
                             @endif
+                        </div>
+                        <div class="msg-edit-panel" id="userMsgEditPanel" aria-hidden="true">
+                            <div class="msg-edit-row">
+                                <input id="userMsgEditInput" class="msg-edit-input" type="text" placeholder="Edit your message" />
+                                <div class="msg-edit-actions">
+                                    <button type="button" class="cancel-btn" onclick="closeUserEditMessageModal()">Cancel</button>
+                                    <button type="button" class="save-btn" onclick="submitUserMessageUpdate()">Save</button>
+                                    <button type="button" class="delete-btn" onclick="confirmUserMessageDelete()">Delete</button>
+                                </div>
+                            </div>
+                            <div class="msg-edit-status" id="userMsgEditStatus" aria-live="polite"></div>
+                            <input type="hidden" id="userMsgEditId" />
                         </div>
                         <form method="POST" action="{{ route('messages.send') }}">
                           @csrf
@@ -666,20 +728,415 @@
             });
         });
 
-        // Message input — send on Enter
+        const currentUserId = {{ auth()->id() }};
+
+        function getDateLabel(d) {
+            if (!d) return '';
+            const today = new Date();
+            const yest = new Date();
+            yest.setDate(today.getDate() - 1);
+            if (d.toDateString() === today.toDateString()) return 'Today';
+            if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+            return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function selectUserMsg(el) {
+            if (!el) return;
+            const items = document.querySelectorAll('.msg-item');
+            items.forEach(item => item.classList.toggle('active', item === el));
+
+            const userName = el.dataset.userName || 'Chat';
+            const userId = el.dataset.userId || '';
+            const recipientInput = document.getElementById('userMsgRecipientId');
+            const userMsgWith = document.getElementById('userMsgWith');
+            const msgBody = document.getElementById('userMsgBody');
+
+            if (userMsgWith) userMsgWith.textContent = userName;
+            if (recipientInput) recipientInput.value = userId;
+            if (!msgBody) return;
+
+            let conversation = { messages: [] };
+            try {
+                conversation = JSON.parse(el.dataset.conversation || '{}');
+            } catch (err) {
+                conversation = { messages: [] };
+            }
+
+            msgBody.innerHTML = '';
+            if (conversation.messages && conversation.messages.length > 0) {
+                let prevDateKey = null;
+                conversation.messages.forEach(message => {
+                    let createdAtRaw = message.created_at || message.created_at_display || '';
+                    // Try to parse ISO style first (Y-m-d H:i:s), fallback to raw
+                    let dateObj = null;
+                    try {
+                        dateObj = createdAtRaw ? new Date(createdAtRaw.replace(' ', 'T')) : null;
+                        if (isNaN(dateObj)) dateObj = null;
+                    } catch (e) {
+                        dateObj = null;
+                    }
+
+                    const dateKey = dateObj ? dateObj.toDateString() : (createdAtRaw ? createdAtRaw.split(' ')[0] : null);
+                    if (dateKey && dateKey !== prevDateKey) {
+                        const sep = document.createElement('div');
+                        sep.className = 'date-sep';
+                        sep.textContent = getDateLabel(dateObj);
+                        sep.dataset.dateKey = dateKey;
+                        msgBody.appendChild(sep);
+                        prevDateKey = dateKey;
+                    }
+
+                    const bubble = document.createElement('div');
+                    bubble.className = 'bubble ' + (message.sender_id === currentUserId ? 'out' : 'in');
+                    bubble.dataset.messageId = message.id;
+                    bubble.dataset.createdAt = createdAtRaw || '';
+
+                    const text = document.createElement('span');
+                    text.textContent = message.body;
+                    bubble.appendChild(text);
+
+                    // show time inside bubble (format if possible)
+                    const time = document.createElement('div');
+                    time.className = 'msg-time';
+                    if (dateObj) {
+                        time.textContent = dateObj.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+                    } else if (message.created_at_display) {
+                        time.textContent = message.created_at_display;
+                    } else {
+                        time.textContent = createdAtRaw || '';
+                    }
+                    bubble.appendChild(time);
+
+                    if (message.sender_id === currentUserId) {
+                        const actions = document.createElement('div');
+                        actions.className = 'msg-actions';
+                        const editBtn = document.createElement('button');
+                        editBtn.type = 'button';
+                        editBtn.className = 'msg-action-btn js-edit-message';
+                        editBtn.title = 'Edit message';
+                        editBtn.dataset.messageId = message.id;
+                        editBtn.dataset.messageBody = message.body;
+                        editBtn.textContent = '✏️';
+                        actions.appendChild(editBtn);
+                        bubble.appendChild(actions);
+                    }
+
+                    msgBody.appendChild(bubble);
+                });
+            } else {
+                msgBody.innerHTML = '<div class="bubble in">No messages yet. Send a message to start the chat.</div>';
+            }
+
+            const badge = el.querySelector('.msg-unread-badge');
+            if (badge) badge.remove();
+
+            localStorage.setItem('selectedConversationId', userId);
+
+            const unreadMessages = conversation.messages.filter(msg => msg.recipient_id === currentUserId && ! msg.is_read);
+            if (unreadMessages.length > 0) {
+                markConversationReadForUser(userId);
+            }
+            // ensure view is scrolled to bottom after rendering
+            if (msgBody) msgBody.scrollTop = msgBody.scrollHeight;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const selectedId = localStorage.getItem('selectedConversationId');
+            const msgBody = document.getElementById('userMsgBody');
+            if (selectedId) {
+                const selectedItem = document.querySelector(`.msg-item[data-user-id="${selectedId}"]`);
+                if (selectedItem) {
+                    // If the server already rendered messages, don't clobber them
+                    if (!msgBody || msgBody.children.length === 0 || msgBody.textContent.trim() === '') {
+                        selectUserMsg(selectedItem);
+                    } else {
+                        // ensure sidebar highlights the selected item without re-rendering
+                        document.querySelectorAll('.msg-item').forEach(item => item.classList.toggle('active', item === selectedItem));
+                    }
+                    return;
+                }
+            }
+            const defaultItem = document.querySelector('.msg-item.active');
+            if (defaultItem) {
+                if (!msgBody || msgBody.children.length === 0 || msgBody.textContent.trim() === '') selectUserMsg(defaultItem);
+            }
+        });
+
+        async function markConversationRead(messageIds) {
+            // deprecated: use markConversationReadForUser
+            console.warn('markConversationRead is deprecated; use markConversationReadForUser');
+        }
+
+        async function markConversationReadForUser(userId) {
+            const token = getMessageCsrfToken();
+            try {
+                const res = await fetch(`/messages/mark-read/${userId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': token,
+                    },
+                });
+                if (!res.ok) throw new Error('Failed to mark conversation read');
+                const data = await res.json();
+
+                // Update sidebar conversation dataset and badge
+                const activeItem = document.querySelector('.msg-item.active');
+                if (activeItem) {
+                    try {
+                        const conv = JSON.parse(activeItem.dataset.conversation || '{}');
+                        if (conv && Array.isArray(conv.messages)) {
+                            conv.messages = conv.messages.map(m => { m.is_read = true; return m; });
+                            activeItem.dataset.conversation = JSON.stringify(conv);
+                            const badge = activeItem.querySelector('.msg-unread-badge');
+                            if (badge) badge.remove();
+                            activeItem.dataset.unread = 0;
+                        }
+                    } catch (e) {
+                        console.error('Failed to update conversation dataset', e);
+                    }
+                }
+            } catch (err) {
+                console.error('markConversationReadForUser failed', err);
+            }
+        }
+
+        function getMessageCsrfToken() {
+            return document.querySelector('meta[name="csrf-token"]')?.content || document.querySelector('input[name="_token"]')?.value || '';
+        }
+
+        function openUserEditMessageModal(messageId, body) {
+            const panel = document.getElementById('userMsgEditPanel');
+            const input = document.getElementById('userMsgEditInput');
+            const idInput = document.getElementById('userMsgEditId');
+            const status = document.getElementById('userMsgEditStatus');
+            if (!panel || !input || !idInput) return;
+            panel.classList.add('active');
+            panel.setAttribute('aria-hidden', 'false');
+            input.value = body;
+            idInput.value = messageId;
+            if (status) status.textContent = '';
+            input.focus();
+        }
+
+        function closeUserEditMessageModal() {
+            const panel = document.getElementById('userMsgEditPanel');
+            const input = document.getElementById('userMsgEditInput');
+            const idInput = document.getElementById('userMsgEditId');
+            const status = document.getElementById('userMsgEditStatus');
+            if (!panel || !input || !idInput) return;
+            panel.classList.remove('active');
+            panel.setAttribute('aria-hidden', 'true');
+            input.value = '';
+            idInput.value = '';
+            if (status) status.textContent = '';
+        }
+
+        async function submitUserMessageUpdate() {
+            const messageId = document.getElementById('userMsgEditId')?.value;
+            const input = document.getElementById('userMsgEditInput');
+            const status = document.getElementById('userMsgEditStatus');
+            const messageBody = input?.value.trim();
+            if (!messageId || !messageBody) {
+                if (status) status.textContent = 'Please enter a message to save.';
+                return;
+            }
+            if (status) status.textContent = 'Saving...';
+            const response = await fetch(`/messages/${messageId}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': getMessageCsrfToken(),
+                },
+                body: JSON.stringify({ body: messageBody })
+            });
+            if (!response.ok) {
+                if (status) status.textContent = 'Unable to save changes.';
+                console.error('Message update failed', response.statusText);
+                return;
+            }
+            const data = await response.json();
+            const bubbleText = document.querySelector(`.bubble[data-message-id="${messageId}"] span`);
+            if (bubbleText) bubbleText.textContent = data.body ?? messageBody;
+            if (status) status.textContent = 'Message updated successfully.';
+            setTimeout(closeUserEditMessageModal, 900);
+        }
+
+        async function confirmUserMessageDelete(messageId) {
+            const idInput = document.getElementById('userMsgEditId');
+            const status = document.getElementById('userMsgEditStatus');
+            messageId = messageId || idInput?.value;
+            if (!messageId || !confirm('Delete this message? This action cannot be undone.')) return;
+            if (status) status.textContent = 'Deleting...';
+            const response = await fetch(`/messages/${messageId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': getMessageCsrfToken(),
+                }
+            });
+            if (!response.ok) {
+                if (status) status.textContent = 'Unable to delete message.';
+                console.error('Message delete failed', response.statusText);
+                return;
+            }
+            const bubble = document.querySelector(`.bubble[data-message-id="${messageId}"]`);
+            if (bubble) bubble.remove();
+            if (status) status.textContent = 'Message deleted.';
+            setTimeout(closeUserEditMessageModal, 600);
+        }
+
+        // Message input — send on Enter and AJAX submit
+        const msgForm = document.querySelector('.msg-panel form');
         const msgInput = document.getElementById('userMsgInput');
-        if (msgInput) {
-            msgInput.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    this.closest('form').submit();
+        const msgBody = document.getElementById('userMsgBody');
+
+        if (msgForm) {
+            msgForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                if (!msgInput) return;
+                const bodyValue = msgInput.value.trim();
+                if (!bodyValue) return;
+
+                const recipientId = document.getElementById('userMsgRecipientId')?.value || '';
+                const token = getMessageCsrfToken();
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': token,
+                    },
+                    body: JSON.stringify({ body: bodyValue, recipient_id: recipientId })
+                });
+
+                if (!response.ok) {
+                    console.error('Message send failed', response.statusText);
+                    return;
+                }
+
+                const data = await response.json();
+
+                const createdAtIso = data.created_at ? new Date(data.created_at.replace(' ', 'T')) : null;
+                const newDateKey = createdAtIso ? createdAtIso.toDateString() : (data.created_at || '').split(' ')[0];
+                let lastDateKey = null;
+                for (let i = msgBody.children.length - 1; i >= 0; i--) {
+                    const child = msgBody.children[i];
+                    if (child.classList.contains('date-sep')) {
+                        lastDateKey = child.dataset.dateKey || child.textContent || null;
+                        break;
+                    }
+                    if (child.classList.contains('bubble') && child.dataset.createdAt) {
+                        const d = new Date(child.dataset.createdAt.replace(' ', 'T'));
+                        if (!isNaN(d)) { lastDateKey = d.toDateString(); break; }
+                    }
+                }
+                if (newDateKey && newDateKey !== lastDateKey) {
+                    const sep = document.createElement('div');
+                    sep.className = 'date-sep';
+                    sep.dataset.dateKey = newDateKey;
+                    sep.textContent = (createdAtIso) ? getDateLabel(createdAtIso) : (data.created_at_display || data.created_at || '');
+                    msgBody.appendChild(sep);
+                }
+
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble out';
+                if (data.id) bubble.dataset.messageId = data.id;
+                bubble.dataset.createdAt = data.created_at || '';
+
+                const textNode = document.createElement('span');
+                textNode.textContent = data.body || bodyValue;
+                bubble.appendChild(textNode);
+
+                const time = document.createElement('div');
+                time.className = 'msg-time';
+                time.textContent = createdAtIso ? createdAtIso.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : (data.created_at_display || data.created_at || '');
+                bubble.appendChild(time);
+
+                if (data.id) {
+                    const actions = document.createElement('div');
+                    actions.className = 'msg-actions';
+                    const editBtn = document.createElement('button');
+                    editBtn.type = 'button';
+                    editBtn.className = 'msg-action-btn js-edit-message';
+                    editBtn.title = 'Edit message';
+                    editBtn.dataset.messageId = data.id;
+                    editBtn.dataset.messageBody = data.body || bodyValue;
+                    editBtn.textContent = '✏️';
+                    actions.appendChild(editBtn);
+                    bubble.appendChild(actions);
+                }
+
+                // Append to UI
+                msgBody.appendChild(bubble);
+                msgInput.value = '';
+                msgBody.scrollTop = msgBody.scrollHeight;
+
+                // Update the conversation payload on the sidebar item so revisiting keeps the new message
+                try {
+                    const item = document.querySelector(`.msg-item[data-user-id="${recipientId}"]`);
+                    if (item) {
+                        let conv = {};
+                        try { conv = JSON.parse(item.dataset.conversation || '{}'); } catch (e) { conv = { messages: [] }; }
+                        conv.messages = conv.messages || [];
+                        const newMsg = {
+                            id: data.id,
+                            body: data.body || bodyValue,
+                            sender_id: data.sender_id,
+                            sender_name: data.sender_name || '',
+                            recipient_id: data.recipient_id,
+                            is_read: false,
+                            created_at: data.created_at,
+                            created_at_display: data.created_at_display,
+                        };
+                        conv.messages.push(newMsg);
+                        conv.lastMessage = { body: newMsg.body, created_at: newMsg.created_at };
+                        item.dataset.conversation = JSON.stringify(conv);
+
+                        // update preview and sidebar time
+                        const preview = item.querySelector('.msg-preview');
+                        if (preview) preview.textContent = newMsg.body.substring(0, 30);
+                        const timeSpan = item.querySelector('.msg-time');
+                        if (timeSpan) timeSpan.textContent = (newMsg.created_at_display) ? new Date(newMsg.created_at.replace(' ', 'T')).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
+                    }
+                } catch (err) {
+                    console.error('Unable to update conversation dataset', err);
                 }
             });
         }
 
+        if (msgInput) {
+            msgInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    msgForm?.requestSubmit();
+                }
+            });
+        }
+
+        document.addEventListener('click', function(e) {
+            const editButton = e.target.closest('.js-edit-message');
+            if (!editButton) return;
+            const messageId = editButton.dataset.messageId;
+            const messageBody = editButton.dataset.messageBody;
+            if (messageId) {
+                openUserEditMessageModal(messageId, messageBody || '');
+            }
+        });
+
         // Auto-scroll message body to bottom
-        const msgBody = document.getElementById('userMsgBody');
         if (msgBody) msgBody.scrollTop = msgBody.scrollHeight;
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
     </script>
 
 </x-app-layout>
